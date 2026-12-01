@@ -10,7 +10,7 @@ RUN npm ci --ignore-scripts --no-fund --no-audit
 COPY web/ ./
 RUN npm run check
 
-FROM caddy:2.11.8@sha256:4fcafa98afd1c2e642e353e3c5cf9ddbe892fcee14bc990e7ba2c5b78e51f9cf
+FROM caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
 # CVE-2026-4738 (critical, fixed in zlib 1.4-r0) is not in the pinned base yet. apk checks
 # Alpine's package signatures; drop this once Dependabot brings a base that has the fix.
 RUN apk upgrade --no-cache zlib
