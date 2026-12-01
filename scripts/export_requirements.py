@@ -9,11 +9,14 @@ fail when they lag the lock. Dependabot changes ``uv.lock`` only, so the
 ``dependabot-exports`` workflow runs this on its pull requests (decision
 DEP-EXPORTS). The commands are the ones each file names in its header; a test keeps
 the two in step. ``deploy/build-requirements.txt`` is not an export of the lock and
-is not touched. Exit 0 on success, 1 if ``--check`` finds a stale file, 2 on error.
+is not touched. The ruff pre-commit hook's ``rev`` in ``.pre-commit-config.yaml`` is
+also a copy of the lock (the locked ruff version, which a test checks), so it is set
+here too. Exit 0 on success, 1 if ``--check`` finds a stale file, 2 on error.
 """
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import sys
@@ -38,6 +41,22 @@ COMMON = ("--no-emit-workspace", "--format", "requirements.txt", "--frozen")
 def command(path: str, args: tuple[str, ...]) -> list[str]:
     """The command as the file's header names it."""
     return ["uv", "export", *args, *COMMON, "-o", path]
+
+
+PRE_COMMIT = ".pre-commit-config.yaml"
+RUFF_REV = re.compile(r"(ruff-pre-commit\s+rev:\s*v)([0-9][0-9A-Za-z.]*)")
+
+
+def ruff_pin(config: str, lock: str) -> str:
+    """The pre-commit config with the ruff hook's rev set to the locked ruff version."""
+    found = re.search(r'\[\[package\]\]\s*name = "ruff"\s*version = "([^"]+)"', lock)
+    if found is None:
+        raise ValueError("uv.lock has no ruff")
+    version = found.group(1)
+    updated, count = RUFF_REV.subn(lambda m: m.group(1) + version, config)
+    if count != 1:
+        raise ValueError(f"{PRE_COMMIT} must pin ruff-pre-commit exactly once")
+    return updated
 
 
 def main(argv: list[str]) -> int:
@@ -65,6 +84,16 @@ def main(argv: list[str]) -> int:
             after = (written if check else target).read_bytes()
         if _body(after) != _body(before):
             stale.append(path)
+    config = (ROOT / PRE_COMMIT).read_text(encoding="utf-8")
+    try:
+        pinned = ruff_pin(config, (ROOT / "uv.lock").read_text(encoding="utf-8"))
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
+    if pinned != config:
+        if not check:
+            (ROOT / PRE_COMMIT).write_text(pinned, encoding="utf-8", newline="\n")
+        stale.append(PRE_COMMIT)
     for path in stale:
         print(f"{path}: {'out of date' if check else 'regenerated'}")
     return 1 if check and stale else 0
