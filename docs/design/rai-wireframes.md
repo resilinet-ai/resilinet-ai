@@ -43,10 +43,10 @@ The wireframe set is one self-contained page, [`wireframes/rai-wireframes.html`]
 | W06 | Evidence | M13 | FR-13.1, FR-13.2, NFR-AUD-2 | `GET /v1/assurance/runs/{id}/evidence`, `GET /v1/evidence/public-key`; `rai verify` |
 | W07 | Environments (admin) | M01, M07 | FR-07.2, NFR-SAF-1 | `/v1/environments`, `/v1/environments/{id}/targets` |
 | W08 | Recovery | M08 | FR-08.1, FR-08.2, FR-08.3 | `GET /v1/assurance/recovery`; consistency from observations |
-| W09 | Models & drift | M09 | FR-09.1, FR-09.2 | *planned* |
+| W09 | Models & drift | M09 | FR-09.1, FR-09.2, FR-09.3 | a run's observations: `tevv.*`, `drift.*`, `robustness.*` (`/v1/assurance/runs/{id}/observations`) |
 | W10 | Sign-in and tenant choice | M01 | FR-01.1, NFR-SEC-1 | `POST /v1/auth/login`, `GET /v1/me` |
 
-**Built in the UI (`web/`):** W01 Dashboard (the landing screen; its benchmark and model-drift panels and the RTO chart are not built yet), W02 Runs, W03 Chaos scenarios, W04 Contracts & data, W05 Approvals & gates, W06 Evidence, W07 Environments, W08 Recovery and W10 Sign-in, with the synthetic-data banner on every screen; the rest appear in the navigation marked *planned*. Screenshots: `docs/ui/`.
+**Built in the UI (`web/`):** W01 Dashboard (the landing screen; its benchmark and model-drift panels and the RTO chart are not built yet), W02 Runs, W03 Chaos scenarios, W04 Contracts & data, W05 Approvals & gates, W06 Evidence, W07 Environments, W08 Recovery, W09 Models & drift and W10 Sign-in: every screen, with the synthetic-data banner on each. A screen added later appears in the navigation marked *planned* until it is built. Screenshots: `docs/ui/`.
 
 W01–W07 follow the order of the v0.1 navigation. W08–W10 are added: v0.1 had no screen for recovery (M08) or model drift (M09) in its navigation, and sign-in sits outside it. **Module coverage:** every module M01–M13 has a screen. M14 (docs site, quick-start and playbooks) is documentation, not a screen.
 
@@ -101,9 +101,11 @@ Rules, severities and limits are those of `contracts/sandboxbank/transactions_ra
 
 ![W08 Recovery](wireframes/png/recovery.png)
 
-### W09. Models & drift *(planned API)*
+### W09. Models & drift
 
 ![W09 Models and drift](wireframes/png/models.png)
+
+*Built*, so the *Planned API* badge is gone: model checks are test cases of a plan (`tevv_metric`, `drift_check`, `robustness_check`), and their results are a run's observations, so the screen needs no API of its own. For each kind it shows the newest of the project's last ten finished runs that has one, or a single run named in the address (`#/models/<run>`), linked to the run. Differences from the image: the headline cards become one card per metric, each with its interval, numerator and denominator and its target; the drift table adds KS with its p-value, the PSI band and both sample sizes; robustness (FR-09.3, built since the image was drawn) gets its own table of variants, what each perturbed and how far each metric dropped. There is no *Model card* button: the model card is `sandboxbank/MODEL_CARD.md`, a document of the reference system, not something the API serves.
 
 ### W10. Sign-in and tenant choice
 
@@ -122,9 +124,9 @@ The same dashboard in the three other themes (Midnight is above):
 - **Theme switcher and Midnight default** (D10). v0.1 is drawn in the light palette, which is kept as Clarity.
 - **Status pills gain an icon** (✓ ✕ ⊘ ◷ ▲) beside the word, and missed bars are marked ✕, so status never depends on colour (NFR-USE-2).
 - **The RPO card's method link** reads "seeding-log ground truth" instead of "recovery-1.0", because RPO is now checked against the seeding log (B-30).
-- **Two navigation items added:** Recovery and Models & drift (planned).
+- **Two navigation items added:** Recovery and Models & drift.
 - **The RTO chart** restricted to one target, as above.
 
 ## 6. Traceability
 
-Every requirement cited here is in `docs/traceability.csv`. No requirement is marked as satisfied by these wireframes: the matrix credits the tests of the built UI, not the designs. The UI (`rai-web`, ADR-004) has sign-in, the shell with the synthetic-data banner, Runs, the Dashboard, Chaos scenarios, Approvals & gates, Evidence, Environments, Contracts & data and Recovery built (B-37, FR-11.1, FR-03, FR-04.1, FR-07, FR-10, FR-12, FR-13, FR-08, NFR-SAF-1); the other screens are placeholders, and these wireframes remain their design input.
+Every requirement cited here is in `docs/traceability.csv`. No requirement is marked as satisfied by these wireframes: the matrix credits the tests of the built UI, not the designs. The UI (`rai-web`, ADR-004) has sign-in, the shell with the synthetic-data banner, Runs, the Dashboard, Chaos scenarios, Approvals & gates, Evidence, Environments, Contracts & data, Recovery and Models & drift built (B-37, FR-11.1, FR-03, FR-04.1, FR-07, FR-10, FR-12, FR-13, FR-08, FR-09, NFR-SAF-1). The Dashboard's benchmark and model-drift panels are not built yet, and these wireframes remain their design input.

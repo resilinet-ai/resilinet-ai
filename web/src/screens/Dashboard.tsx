@@ -242,7 +242,7 @@ function Panels({ summary: s, gate, recent }: { summary: Summary; gate: Gate | n
           <ul className="plain small">
             <li>Seeded defects detected and false alarms on clean batches (Protocol section 6): reported by <span className="mono">rai-bench</span>, not the API.</li>
             <li>Recovery time per run against its target: the Recovery screen.</li>
-            <li>Drift: drift checks run (FR-09.2) and show on the run's page; a dashboard panel is not built yet.</li>
+            <li>Model metrics and drift (FR-09.1, FR-09.2): the <a href="#/models">Models &amp; drift</a> screen; a dashboard panel is not built yet.</li>
           </ul>
         </article>
       </div>
