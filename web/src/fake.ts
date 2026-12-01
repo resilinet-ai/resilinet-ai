@@ -362,3 +362,46 @@ export const BATCH_OBSERVATIONS = {
   ],
   next_cursor: null,
 };
+
+const RUN_MODEL = { ...RUN, run_id: "0193a5b0-0000-7000-8000-0000000000cc", state: "passed", verdict: "pass",
+  finished_at: "2026-11-19T10:00:00Z" };
+export { RUN_MODEL };
+
+function metric(id: string, rule: string, outcome: string, observed: object, expected: object, step = "item-1",
+  asset = "a-m") {
+  return { observation_id: id, step_key: step, test_id: "tc-m", asset_id: asset, kind: "metric", rule, outcome,
+    row_count: 1240, failing_count: null, observed_at: "2026-11-19T09:59:00Z", observed_value: observed, expected };
+}
+export const MODEL_OBSERVATIONS = {
+  items: [
+    metric("m-1", "tevv.sample", "pass", { rows_read: 1300, null_rows: 60, rows_used: 1240, positives: 310,
+      negatives: 930, flagged: 300, confusion: null, error: null },
+    { threshold: 0.5, score_column: "score", label_column: "is_fraud", min_rows: 200 }),
+    metric("m-2", "tevv.recall", "pass", { value: 0.812903, numerator: 252, denominator: 310, low: 0.765, high: 0.852,
+      confidence: 0.95, counts: "true positives of all positives", problem: null, error: null },
+    { at_least: 0.75, at_most: null, judge_on: "estimate", threshold: 0.5 }),
+    metric("m-3", "tevv.precision", "fail", { value: 0.64, numerator: 192, denominator: 300, low: 0.584, high: 0.692,
+      confidence: 0.95, counts: "true positives of rows flagged", problem: null, error: null },
+    { at_least: 0.7, at_most: null, judge_on: "estimate", threshold: 0.5 }),
+    metric("m-4", "drift.amount", "pass", { kind: "numeric", psi: 0.041, band: "stable", ks_statistic: 0.038,
+      ks_p_value: 0.21, reference_rows: 52000, current_rows: 48000, alerts: [], error: null, bins: [] },
+    { psi_alert: 0.1, ks_alert: 0.1, bins: 10, min_rows: 100, reference_asset: "transactions_aug" }, "item-2", "a-1"),
+    metric("m-5", "drift.channel", "fail", { kind: "categorical", psi: 0.12, band: "moderate shift", ks_statistic: null,
+      ks_p_value: null, reference_rows: 52000, current_rows: 48000, alerts: ["PSI 0.1200 >= 0.1"], error: null, bins: [] },
+    { psi_alert: 0.1, ks_alert: null, bins: 10, min_rows: 100, reference_asset: "transactions_aug" }, "item-2", "a-1"),
+    metric("m-6", "robustness.sample", "pass", { rows_read: 1000, rows_used: 1000, null_label_rows: 0,
+      table_digest: "9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0", model: { version: "fraud-gb-1.3" },
+      features: ["amount", "channel"], categorical: ["channel"], error: null },
+    { scorer: "model-api", seed: 7, threshold: 0.5, max_drop: { recall: 0.05 } }, "item-3"),
+    metric("m-7", "robustness.clean", "pass", { rows: 1000, rows_perturbed: 0, cells_changed: 0, perturbation: null,
+      metrics: { recall: { value: 0.81, denominator: 250 } }, degradations: {}, error: null }, {}, "item-3"),
+    metric("m-8", "robustness.amount_noise", "fail", { rows: 1000, rows_perturbed: 500, cells_changed: 500,
+      perturbation: { name: "amount_noise", kind: "noise", columns: ["amount"], share: 0.5, scale: 0.1 },
+      metrics: { recall: { value: 0.74, denominator: 250 } },
+      degradations: { recall: { value: 0.74, degradation: 0.07, max_drop: 0.05, denominator: 250 } }, error: null },
+    {}, "item-3"),
+    { ...metric("m-9", "recovery.rpo_truth", "pass", {}, {}), kind: "metric" },
+    { ...metric("m-10", "tevv.like_rule", "pass", {}, {}), kind: "rule_result" },
+  ],
+  next_cursor: null,
+};

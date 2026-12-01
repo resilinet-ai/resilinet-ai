@@ -7,8 +7,9 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { Api } from "./api";
 import { App } from "./App";
-import { ASSETS, BATCH_OBSERVATIONS, bundleZip, CONTRACT_V2, CONTRACTS, ENVIRONMENTS, fakeFetch, FINDINGS, json, ME, MEMBERS, PROJECT, PUBLIC_KEY, RECOVERY, RELEASES, RUN,
+import { ASSETS, BATCH_OBSERVATIONS, bundleZip, CONTRACT_V2, CONTRACTS, ENVIRONMENTS, fakeFetch, FINDINGS, json, ME, MEMBERS, MODEL_OBSERVATIONS, PROJECT, PUBLIC_KEY, RECOVERY, RELEASES, RUN, RUN_MODEL,
   SCENARIO_DETAILS, SCENARIOS, SUMMARY, TARGETS, WAIVER } from "./fake";
+import { Planned } from "./screens/Planned";
 import { THEMES } from "./theme";
 
 const PAIR = { access_token: "a1", refresh_token: "r1" };
@@ -183,11 +184,20 @@ describe("WCAG 2.2 AA (axe-core)", () => {
     expect(await violations()).toEqual([]);
   });
 
-  it("a planned screen", async () => {
+  it("models & drift", async () => {
     window.location.hash = "#/models";
-    render(<App api={new Api("", api())} />);
+    render(<App api={new Api("", fakeFetch({
+      ...routes(),
+      "GET /v1/assurance/runs": json({ items: [RUN_MODEL], next_cursor: null }),
+      [`GET /v1/assurance/runs/${RUN_MODEL.run_id}/observations`]: json(MODEL_OBSERVATIONS),
+    }).fetcher)} />);
     await signIn();
-    await screen.findByRole("heading", { name: "Models & drift" });
+    await screen.findByRole("article", { name: /^Robustness of/ });
+    expect(await violations()).toEqual([]);
+  });
+
+  it("the placeholder of a screen not built yet", async () => {
+    render(<Planned screen={{ id: "later", label: "Later", built: false, requirements: "FR-99.1", purpose: "Not yet." }} />);
     expect(await violations()).toEqual([]);
   });
 

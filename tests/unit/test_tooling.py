@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import tomllib
 from pathlib import Path
@@ -102,3 +103,19 @@ def test_rai_imports_only_what_it_installs() -> None:
                 if not dists & installed:
                     missing.add(f"{top} ({path.relative_to(ROOT).as_posix()})")
     assert not missing, f"imported but not a runtime dependency: {sorted(missing)}"
+
+
+def test_the_export_script_runs_the_command_each_requirements_file_names() -> None:
+    # DEP-EXPORTS: the dependabot-exports workflow and people run the same commands.
+    path = ROOT / "scripts" / "export_requirements.py"
+    spec = importlib.util.spec_from_file_location("export_requirements", path)
+    assert spec is not None
+    assert spec.loader is not None
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    found = [*ROOT.glob("*/requirements.txt"), *ROOT.glob("deploy/*/requirements.txt")]
+    exported = sorted(p.relative_to(ROOT).as_posix() for p in found)
+    assert sorted(name for name, _ in script.EXPORTS) == exported
+    for name, args in script.EXPORTS:
+        header = (ROOT / name).read_text(encoding="utf-8").splitlines()[1]
+        assert header == "#    " + " ".join(script.command(name, args)), name
