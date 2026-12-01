@@ -7,6 +7,7 @@ import { SCREENS, useRoute } from "./routes";
 import { Approvals } from "./screens/Approvals";
 import { Dashboard } from "./screens/Dashboard";
 import { Contracts } from "./screens/Contracts";
+import { Models } from "./screens/Models";
 import { Environments } from "./screens/Environments";
 import { Evidence } from "./screens/Evidence";
 import { Planned } from "./screens/Planned";
@@ -104,6 +105,8 @@ export function App({ api: given }: { api?: Api }) {
         <Environments api={api} role={session.tenant.role} environmentId={route.id} />
       ) : screen.id === "evidence" ? (
         <Evidence api={api} project={project} runId={route.id} />
+      ) : screen.id === "models" ? (
+        <Models api={api} project={project} runId={route.id} />
       ) : screen.id === "recovery" ? (
         <Recovery api={api} project={project} />
       ) : (

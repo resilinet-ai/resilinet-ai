@@ -22,7 +22,8 @@ updates:
       prefix: build
     open-pull-requests-limit: 5
     # Generated from uv.lock (`uv export`, named in each header) and checked against it by
-    # tests: Dependabot must change uv.lock, never these copies.
+    # tests: Dependabot must change uv.lock, never these copies. The dependabot-exports
+    # workflow regenerates them on its pull requests (decision DEP-EXPORTS).
     exclude-paths:
       - chaos_agent/requirements.txt
       - deploy/rai/requirements.txt

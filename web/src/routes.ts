@@ -27,8 +27,8 @@ export const SCREENS: Screen[] = [
     purpose: "Where faults may run, and the target allow-list." },
   { id: "recovery", label: "Recovery", built: true, requirements: "FR-08.1, FR-08.2, FR-08.3",
     purpose: "RTO and RPO attainment against each objective, and consistency after recovery." },
-  { id: "models", label: "Models & drift", built: false, requirements: "FR-09.1, FR-09.2",
-    purpose: "Model checks and drift." },
+  { id: "models", label: "Models & drift", built: true, requirements: "FR-09.1, FR-09.2, FR-09.3",
+    purpose: "Model metrics with their intervals and counts, drift, and robustness under perturbed inputs." },
 ];
 
 export interface Route {

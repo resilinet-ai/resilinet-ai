@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { Api } from "./api";
 import { App } from "./App";
 import { fakeFetch, json, ME, PROJECT, RUN, SUMMARY } from "./fake";
+import { SCREENS } from "./routes";
+import { Planned } from "./screens/Planned";
 
 const PAIR = { access_token: "a1", refresh_token: "r1", token_type: "bearer", expires_in: 900 };
 const GATE_BLOCKED = {
@@ -153,12 +155,11 @@ describe("App", () => {
     expect(window.localStorage.getItem("rai-theme")).toBe("contrast");
   });
 
-  it("marks screens that are not built yet as planned", async () => {
-    const user = userEvent.setup();
-    render(<App api={new Api("", api().fetcher)} />);
-    await signIn(user);
-    await user.click(await screen.findByRole("link", { name: /Models & drift/ }));
-    expect(await screen.findByRole("heading", { name: "Models & drift" })).toBeInTheDocument();
-    expect(screen.getByText("FR-09.1, FR-09.2")).toBeInTheDocument();
+  it("builds every screen, and keeps a placeholder for one that is not built yet", () => {
+    expect(SCREENS.filter((s) => !s.built)).toEqual([]);
+    render(<Planned screen={{ id: "later", label: "Later", built: false, requirements: "FR-99.1", purpose: "Not yet." }} />);
+    expect(screen.getByRole("heading", { name: "Later" })).toBeInTheDocument();
+    expect(screen.getByText("◷ Planned")).toBeInTheDocument();
+    expect(screen.getByText("FR-99.1")).toBeInTheDocument();
   });
 });
