@@ -119,3 +119,20 @@ def test_the_export_script_runs_the_command_each_requirements_file_names() -> No
     for name, args in script.EXPORTS:
         header = (ROOT / name).read_text(encoding="utf-8").splitlines()[1]
         assert header == "#    " + " ".join(script.command(name, args)), name
+
+
+def test_the_export_script_sets_the_ruff_hook_to_the_locked_ruff() -> None:
+    path = ROOT / "scripts" / "export_requirements.py"
+    spec = importlib.util.spec_from_file_location("export_requirements", path)
+    assert spec is not None
+    assert spec.loader is not None
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    lock = '[[package]]\nname = "ruff"\nversion = "0.18.0"\nsource = {}\n'
+    config = "- repo: https://github.com/astral-sh/ruff-pre-commit\n  rev: v0.17.5 # note\n"
+    assert script.ruff_pin(config, lock) == config.replace("v0.17.5", "v0.18.0")
+    with pytest.raises(ValueError, match="exactly once"):
+        script.ruff_pin("repos: []\n", lock)
+    # this repository's own config and lock already agree
+    current = (ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    assert script.ruff_pin(current, (ROOT / "uv.lock").read_text(encoding="utf-8")) == current

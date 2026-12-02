@@ -61,7 +61,7 @@ python scripts/export_requirements.py          # every requirements.txt, from uv
 python scripts/export_requirements.py --check  # exit 1 if one lags the lock
 ```
 
-Each `requirements.txt` names its own export command in its header, and a test keeps the script's commands identical to those headers. `deploy/build-requirements.txt` is not an export of the lock; it names its own compile command.
+Each `requirements.txt` names its own export command in its header, and a test keeps the script's commands identical to those headers. The script also sets the ruff pre-commit hook's `rev` to the locked ruff, the one other copy of the lock that a test checks. `deploy/build-requirements.txt` is not an export of the lock; it names its own compile command.
 
 ### Dependabot's uv pull requests
 
