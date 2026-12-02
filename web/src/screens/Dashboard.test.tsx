@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Api, type Project } from "../api";
-import { fakeFetch, json, PROJECT, RUN, SUMMARY } from "../fake";
+import { fakeFetch, json, MODEL_OBSERVATIONS, PROJECT, RECOVERY, RUN, RUN_MODEL, SUMMARY } from "../fake";
 import { Dashboard, percent } from "./Dashboard";
 
 const GATE = { verdict: "blocked", blocking_count: 1, waived_count: 0, blocking: [], waived: [] };
@@ -14,11 +14,14 @@ function signedIn(routes: Parameters<typeof fakeFetch>[0]) {
   return { client, sent: fake.sent, ready: client.login("ada@example.test", "pw") };
 }
 
-function api(summary: unknown = SUMMARY) {
+function api(summary: unknown = SUMMARY, routes: Parameters<typeof fakeFetch>[0] = {}) {
   return signedIn({
     "GET /v1/assurance/summary": json(summary),
     "GET /v1/projects/p-1/gate": json(GATE),
-    "GET /v1/assurance/runs": json({ items: [RUN], next_cursor: null }),
+    "GET /v1/assurance/runs": json({ items: [RUN_MODEL, RUN], next_cursor: null }),
+    "GET /v1/assurance/recovery": json(RECOVERY),
+    [`GET /v1/assurance/runs/${RUN_MODEL.run_id}/observations`]: json(MODEL_OBSERVATIONS),
+    ...routes,
   });
 }
 
@@ -79,6 +82,38 @@ describe("Dashboard (FR-11.1, NFR-USE-1)", () => {
       const params = new URL(last.path, "http://rai.test").searchParams;
       expect(Date.parse(params.get("until")!) - Date.parse(params.get("since")!)).toBe(7 * 86_400_000);
     });
+  });
+
+  it("draws recovery times and the newest model checks (FR-08.1, FR-09)", async () => {
+    const { client, sent, ready } = api();
+    await ready;
+    render(<Dashboard api={client} project={project} />);
+    const chart = await screen.findByRole("list", { name: /30.0 min objective/ });
+    expect(within(chart).getAllByRole("listitem")).toHaveLength(3);
+    const models = card("Models & drift");
+    await within(models).findByText("1 of 2 metrics missed its target");
+    expect(models).toHaveTextContent("1 of 2 columns drifted");
+    expect(models).toHaveTextContent("1 of 1 perturbation degraded beyond its allowed drop");
+    // the chart reads the dashboard's own window
+    const summary = sent.find((r) => r.path.startsWith("/v1/assurance/summary"))!;
+    const recovery = sent.find((r) => r.path.startsWith("/v1/assurance/recovery"))!;
+    const window = (path: string) => new URL(path, "http://rai.test").searchParams.get("since");
+    expect(window(recovery.path)).toBe(window(summary.path));
+    expect(screen.queryByText(/a dashboard panel is not built yet/)).not.toBeInTheDocument();
+  });
+
+  it("keeps the dashboard when a panel's API fails", async () => {
+    const down = json({ title: "Unavailable", code: "x.down" }, 503);
+    const { client, ready } = api(SUMMARY, {
+      "GET /v1/assurance/recovery": down,
+      [`GET /v1/assurance/runs/${RUN_MODEL.run_id}/observations`]: down,
+    });
+    await ready;
+    render(<Dashboard api={client} project={project} />);
+    await screen.findByText("96.1%");
+    expect(await screen.findByText(/Recovery measurements cannot be read now/)).toBeInTheDocument();
+    expect(await screen.findByText(/Model checks cannot be read now/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("shows the API's error", async () => {

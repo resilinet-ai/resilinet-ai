@@ -46,7 +46,7 @@ The wireframe set is one self-contained page, [`wireframes/rai-wireframes.html`]
 | W09 | Models & drift | M09 | FR-09.1, FR-09.2, FR-09.3 | a run's observations: `tevv.*`, `drift.*`, `robustness.*` (`/v1/assurance/runs/{id}/observations`) |
 | W10 | Sign-in and tenant choice | M01 | FR-01.1, NFR-SEC-1 | `POST /v1/auth/login`, `GET /v1/me` |
 
-**Built in the UI (`web/`):** W01 Dashboard (the landing screen; its benchmark and model-drift panels and the RTO chart are not built yet), W02 Runs, W03 Chaos scenarios, W04 Contracts & data, W05 Approvals & gates, W06 Evidence, W07 Environments, W08 Recovery, W09 Models & drift and W10 Sign-in: every screen, with the synthetic-data banner on each. A screen added later appears in the navigation marked *planned* until it is built. Screenshots: `docs/ui/`.
+**Built in the UI (`web/`):** W01 Dashboard (the landing screen; its benchmark panel is not built yet, since `rai-bench` scores it, not the API), W02 Runs, W03 Chaos scenarios, W04 Contracts & data, W05 Approvals & gates, W06 Evidence, W07 Environments, W08 Recovery, W09 Models & drift and W10 Sign-in: every screen, with the synthetic-data banner on each. A screen added later appears in the navigation marked *planned* until it is built. Screenshots: `docs/ui/`.
 
 W01–W07 follow the order of the v0.1 navigation. W08–W10 are added: v0.1 had no screen for recovery (M08) or model drift (M09) in its navigation, and sign-in sits outside it. **Module coverage:** every module M01–M13 has a screen. M14 (docs site, quick-start and playbooks) is documentation, not a screen.
 
@@ -60,6 +60,8 @@ v0.1 screen 01 is kept and extended with the panels the platform's executive sum
 - a TEVV summary: seeded defects detected and false alarms on clean batches (Protocol section 6), and incidents by type.
 
 The RTO chart now shows only runs of scenarios that share its 30-minute target, labels each bar with its value and run, and marks misses with ✕ as well as colour.
+
+*Built*, except the TEVV summary of seeded defects and false alarms, which `rai-bench` scores and the API does not serve; the dashboard lists it as planned. The RTO chart takes the most common objective among the window's measurements rather than a fixed 30 minutes, and says how many it leaves out. A model panel counts what the newest evaluation, drift and robustness checks found failing, with their runs, and links to W09.
 
 ### W02. Runs: run detail
 
