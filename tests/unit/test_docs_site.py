@@ -87,3 +87,26 @@ def test_the_site_lists_existing_pages_and_every_playbook() -> None:
 def test_ci_builds_the_site_strictly() -> None:
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "mkdocs build --strict" in ci
+
+
+def test_every_built_screen_has_a_screenshot_on_the_screens_page() -> None:
+    # docs/screens.md pictures every screen; scripts/capture_ui.py takes them. A screen
+    # built later must join both, or the page would quietly stop showing the whole UI.
+    import importlib.util
+    import re
+
+    routes = (ROOT / "web" / "src" / "routes.ts").read_text(encoding="utf-8")
+    built = set(re.findall(r'id: "([a-z]+)",[^}]*?built: true', routes))
+    assert "dashboard" in built
+    path = ROOT / "scripts" / "capture_ui.py"
+    spec = importlib.util.spec_from_file_location("capture_ui", path)
+    assert spec is not None
+    assert spec.loader is not None
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    shots = {name for name, *_ in script.SHOTS}
+    assert shots == built | {"signin"}
+    page = (ROOT / "docs" / "screens.md").read_text(encoding="utf-8")
+    for name in shots:
+        assert (ROOT / "docs" / "ui" / f"{name}.png").is_file(), name
+        assert f"(ui/{name}.png)" in page, name

@@ -15,4 +15,5 @@
 !chaos_agent/src/
 web/node_modules/
 web/dist/
+web/dist-shots/
 **/__pycache__/
