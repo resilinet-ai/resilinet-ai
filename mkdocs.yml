@@ -36,6 +36,7 @@ validation:
 nav:
   - Home: index.md
   - Quick start: quickstart.md
+  - The web UI: screens.md
   - Playbooks:
       - playbooks/index.md
       - Gate a pipeline in CI: playbooks/ci-gate.md

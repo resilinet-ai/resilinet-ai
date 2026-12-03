@@ -9,7 +9,9 @@ RAI brings together four things that smaller banks, credit unions and fintechs r
 - **Measured recovery:** RTO and RPO against each scenario's objectives, plus consistency checks after recovery.
 - **Evidence:** signed, tamper-evident bundles that anyone can verify offline.
 
-![The RAI dashboard, Midnight theme, on the quick-start's synthetic data](ui/dashboard.png)
+![The RAI dashboard, Midnight theme, on made-up data](ui/dashboard.png)
+
+Every screen of the web UI: [the screens](screens.md).
 
 > **Status: pre-alpha.** Everything here runs on synthetic data from SandboxBank, RAI's reference payments system. Nothing describes a real institution.
 

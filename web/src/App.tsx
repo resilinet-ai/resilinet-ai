@@ -17,15 +17,16 @@ import { Scenarios } from "./screens/Scenarios";
 import { SignIn } from "./screens/SignIn";
 import { applyTheme, savedTheme, type ThemeId } from "./theme";
 
-interface Session {
+export interface Session {
   me: Me;
   tenant: Tenant;
 }
 
-export function App({ api: given }: { api?: Api }) {
+// `initial` starts signed in; only the screenshot build (src/shots.tsx) passes it.
+export function App({ api: given, initial }: { api?: Api; initial?: Session }) {
   const api = useMemo(() => given ?? new Api(), [given]);
   const [theme, setTheme] = useState<ThemeId>(savedTheme);
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(initial ?? null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectId, setProjectId] = useState<string | null>(null);
   const route = useRoute();
