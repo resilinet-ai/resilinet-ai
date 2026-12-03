@@ -192,6 +192,18 @@ main:focus { outline: none; }
 details.small summary { cursor: pointer; color: var(--accent); width: fit-content; padding: 4px 0; } /* 24 px target (2.5.8) */
 details.small p { margin-top: 6px; }
 .hbar .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* W01 recovery-time chart: SVG bars sized by attributes (the CSP allows no inline style). */
+.rto { display: grid; gap: 8px; margin: 8px 0; }
+.rto-row { display: grid; grid-template-columns: minmax(150px, 2fr) 3fr minmax(84px, auto); align-items: center;
+  gap: 8px; font-size: 12px; }
+.rto-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rto-track { display: block; overflow: visible; }
+.rto-bg { fill: var(--neutral-bg); }
+.rto-fill { fill: var(--pass); }
+.rto-fill.miss { fill: var(--fail); }
+.rto-target { stroke: var(--text); stroke-width: 2; }
+.rto-row .n { text-align: right; font-weight: 600; white-space: nowrap; }
+.bad { color: var(--fail); }
 .meter { width: 100%; height: 10px; appearance: none; border: 0; border-radius: 5px; background: var(--neutral-bg); }
 .meter::-webkit-meter-bar { background: var(--neutral-bg); border: 0; border-radius: 5px; height: 10px; }
 .meter::-webkit-meter-optimum-value { background: var(--warn); border-radius: 5px; }

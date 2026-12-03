@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, type Api, type Gate, type Page, type Project, type Run, type ScenarioResult, type Severity,
-  type Summary } from "../api";
+import { ApiError, type Api, type Gate, type Page, type Project, type Recovery, type Run, type ScenarioResult,
+  type Severity, type Summary } from "../api";
+import { ModelPanel, RtoChart } from "./DashboardPanels";
+import { type Family, type Found, newestChecks } from "./Models";
 import { shortId, StatePill } from "./Runs";
 
 // W01: the executive dashboard (FR-11.1). Every number shows its numerator and
@@ -64,6 +66,8 @@ export function Dashboard({ api, project }: { api: Api; project: Project | null 
   const [summary, setSummary] = useState<Summary | null>(null);
   const [gate, setGate] = useState<Gate | null>(null);
   const [recent, setRecent] = useState<Run[] | null>(null);
+  const [recovery, setRecovery] = useState<Recovery | null | "error">(null);
+  const [models, setModels] = useState<Record<Family, Found | null> | null | "error">(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -73,6 +77,10 @@ export function Dashboard({ api, project }: { api: Api; project: Project | null 
     const until = new Date();
     const since = new Date(until.getTime() - days * 86_400_000);
     const window = `since=${encodeURIComponent(since.toISOString())}&until=${encodeURIComponent(until.toISOString())}`;
+    // The panels below read other APIs; if one fails, only its panel says so.
+    setRecovery(null);
+    api.get<Recovery>(`/v1/assurance/recovery?project_id=${id}&${window}&limit=50`)
+      .then(setRecovery, () => setRecovery("error"));
     try {
       const [s, g, r] = await Promise.all([
         api.get<Summary>(`/v1/assurance/summary?project_id=${id}&${window}`),
@@ -87,10 +95,19 @@ export function Dashboard({ api, project }: { api: Api; project: Project | null 
     }
   }, [api, project, days]);
 
+  // Model checks are the newest of each kind, not windowed: read again per project or on Refresh.
+  const loadModels = useCallback(() => {
+    if (!project) return;
+    setModels(null);
+    newestChecks(api, project.project_id, null).then(setModels, () => setModels("error"));
+  }, [api, project]);
+
   useEffect(() => {
     setSummary(null);
     void load();
   }, [load]);
+
+  useEffect(loadModels, [loadModels]);
 
   if (!project) {
     return (
@@ -118,20 +135,28 @@ export function Dashboard({ api, project }: { api: Api; project: Project | null 
               {WINDOWS.map((d) => <option key={d} value={d}>Last {d} days</option>)}
             </select>
           </label>
-          <button type="button" className="btn sm" onClick={() => void load()}>Refresh</button>
+          <button type="button" className="btn sm" onClick={() => { void load(); loadModels(); }}>Refresh</button>
         </div>
       </div>
       {error && <div className="box alert" role="alert">{error}</div>}
       {!summary ? (
         !error && <p className="note" role="status">Loading…</p>
       ) : (
-        <Panels summary={summary} gate={gate} recent={recent ?? []} />
+        <Panels summary={summary} gate={gate} recent={recent ?? []} recovery={recovery} models={models} />
       )}
     </section>
   );
 }
 
-function Panels({ summary: s, gate, recent }: { summary: Summary; gate: Gate | null; recent: Run[] }) {
+interface PanelsProps {
+  summary: Summary;
+  gate: Gate | null;
+  recent: Run[];
+  recovery: Recovery | null | "error";
+  models: Record<Family, Found | null> | null | "error";
+}
+
+function Panels({ summary: s, gate, recent, recovery, models }: PanelsProps) {
   const critical = s.findings.open.critical;
   const maxRule = Math.max(1, ...s.issues.rules.map((r) => r.failing_checks));
   return (
@@ -209,6 +234,11 @@ function Panels({ summary: s, gate, recent }: { summary: Summary; gate: Gate | n
         </article>
       </div>
 
+      <div className="grid g2">
+        <RtoChart recovery={recovery} />
+        <ModelPanel results={models} />
+      </div>
+
       <div className="grid g3">
         <article className="card" aria-labelledby="runs-out-h">
           <div className="row"><h2 id="runs-out-h">Runs by outcome</h2><span className="tag">FR-06.1</span></div>
@@ -241,8 +271,6 @@ function Panels({ summary: s, gate, recent }: { summary: Summary; gate: Gate | n
           <div className="row"><h2 id="later-h">Not on this dashboard yet</h2><span className="pill warn">◷ Planned</span></div>
           <ul className="plain small">
             <li>Seeded defects detected and false alarms on clean batches (Protocol section 6): reported by <span className="mono">rai-bench</span>, not the API.</li>
-            <li>Recovery time per run against its target: the Recovery screen.</li>
-            <li>Model metrics and drift (FR-09.1, FR-09.2): the <a href="#/models">Models &amp; drift</a> screen; a dashboard panel is not built yet.</li>
           </ul>
         </article>
       </div>
