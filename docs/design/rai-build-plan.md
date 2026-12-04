@@ -44,7 +44,7 @@
 | B-10 | Duplicates within and across batches | FR-03.3, NFR-PERF-1 | Done |
 | B-11 | Schema drift detection | FR-03.2 | Done |
 | B-12 | Batch and run verdicts | FR-03.4 | Done |
-| B-13 | CSV, Parquet and PostgreSQL connectors with secret references | FR-02.1, FR-02.3 | Done |
+| B-13 | CSV, Parquet and PostgreSQL connectors with secret references | FR-02.1, FR-02.3, NFR-SEC-2 | Done |
 | B-14 | `rai validate` and the first runnable slice | FR-06.1 | Done |
 | B-15 | Benchmark harness (`rai-bench`) | NFR-REP-1, NFR-PERF-1, NFR-PERF-2 | Done |
 | B-16 | API sign-in, tenants, members, RBAC | FR-01.1, NFR-SEC-1 | Done |
@@ -54,30 +54,12 @@
 | B-20 | Project API keys, `rai run`, GitHub Action gate | FR-06.1, NFR-SEC-1 | Done |
 | B-21 | Baselines B1 and B2 drafted for review | NFR-REP-1, NFR-PERF-2 | Done |
 | B-22 | Environments and the target allow-list | FR-07.2, NFR-SAF-1 | Done |
-| B-23 | Chaos agent: seven fault types | FR-07.1, FR-07.3, NFR-SAF-1 | Done |
+| B-23 | Chaos agent: seven fault types | FR-07.1, FR-07.3, NFR-SAF-1, NFR-SAF-2 | Done |
 | B-24 | Signed fault requests and the second preflight | FR-07.1, FR-07.2, NFR-SAF-1 | Done |
-| B-25 | Independent watchdog and kill-switch drill | FR-07.3, NFR-SAF-1 | Done |
-| B-26 | Chaos scenarios with separated review; B-26b RTO/RPO measurement | FR-07.1, FR-07.2, FR-08.1, FR-08.2 | Done |
-| B-27 | Scenario-level blast radius; refusal suite | FR-07.2, NFR-SAF-1 | Done |
-| — | Post-recovery consistency checks (FR-08.3; no backlog number recorded) | FR-08.3 | Done |
-| — | Executive dashboard: the summary API and the UI's Dashboard screen (FR-11.1, NFR-USE-1; no backlog number recorded) | FR-11.1, NFR-USE-1 | Done |
-| — | Structured logs, W3C trace context and health endpoints (NFR-OPS-1; no backlog number recorded) | NFR-OPS-1 | Done |
-| — | WCAG 2.2 AA checks for the UI: axe-core on every screen and theme, theme contrast, and the fixes they found (NFR-USE-2; no backlog number recorded) | NFR-USE-2 | Done |
-| — | The DCO checked in CI and the Apache-2.0 declarations tested (NFR-LIC-1; the licence and sign-off themselves date from B-01) | NFR-LIC-1 | Done |
-| — | Docs site, quick-start and playbooks (FR-14.1; no backlog number recorded) | FR-14.1 | Done |
-| — | Drift checks: PSI and KS between a pinned reference and the current data (FR-09.2; no backlog number recorded) | FR-09.2 | Done |
-| — | SandboxBank fraud model and model card (ADR-005), the model FR-09.1 evaluates | FR-09.1 | Done |
-| — | Model evaluation: the `tevv_metric` test type, every metric with its counts and confidence interval (FR-09.1; no backlog number recorded) | FR-09.1 | Done |
-| — | Single sign-on through OpenID Connect: authorization code with PKCE, ID token verified against the provider's JWKS, invited members only, linked by verified email then by subject; checked live against Keycloak 26 (FR-01.3; no backlog number recorded) | FR-01.3 | Done |
-| — | OpenLineage ingest: an orchestrator posts run events with a `lineage:write` key; RAI keeps their core (never facets), maps datasets to assets and shows external jobs in a project's graph (FR-04.2; no backlog number recorded) | FR-04.2 | Done |
-| — | Robustness tests: the `robustness_check` test type perturbs a feature table itself (noise, missing, unknown category; seeded) and has each variant scored by SandboxBank's model-api through an allow-listed `score_url` (FR-09.3; no backlog number recorded) | FR-09.3 | Done |
-| — | Safety limits mapped to their evidence: maximum duration, blast radius, rollback and the kill switch, built in B-23, B-25 and B-27 | NFR-SAF-2 | Done |
-| — | Privacy sentinel, part 1: SandboxBank's canary customers and their answer key | FR-05.1 | Done |
-| — | Privacy sentinel, part 2: the `privacy_canary` test type searches data assets, every hit masked | FR-05.1 | Done |
-| — | Privacy sentinel, part 3: `rai canary scan` sweeps logs and evidence bundles; CI sweeps RAI's logs, the gate runs' bundles and the sandbox services' logs | FR-05.1 | Done |
-| — | Chaos benchmark runner: the baselines' chaos halves and injection matching; the observer's checks of the jobs' freshness probes; `rai-bench chaos-setup`, `chaos-play` and `chaos-score`; the harness's ground truth for RPO and post-recovery damage; and a nightly dry run on the live stack (`make chaos-dry-run`). Running it on the evaluation plan waits for registration (NFR-REP-1; no backlog number recorded) | NFR-REP-1 | Done |
-| — | Redshift connector: read-only sessions set after connecting, a server-side cursor instead of `COPY`, TLS required. Tested on PostgreSQL 16; a run against a live cluster is still owed | FR-02.2 | In progress |
-| B-28 | Benchmark sealing for the chaos benchmark (threat T-06, with B-07). The sealing mechanism is done (`rai-bench chaos-plan`, `chaos-seal`). P3 joins the study (decided 2026-11-21): the P3 feature pipeline is built and S10, S13 and S18 are specified. The P2 and P3 defect fixtures, their RAI contracts and arm R are done, with all twelve classes adapted (decided 2026-11-24). The P2 and P3 baselines (B1, B2) are written and smoke-run, in the same review packet as P1's. The author approved the review on 2026-11-25: all objectives, with RPO 0 everywhere, and freshness probes for P2 and P3. The probes are built, and the S01–S20 registry is sealed (`benchmarks/registry/chaos-registry.yaml`, SHA-256 `01483388aec9…`). The evaluation fault plan and fixtures follow at registration, with the author's private seeds | NFR-REP-1 | Done |
+| B-25 | Independent watchdog and kill-switch drill | FR-07.3, NFR-SAF-1, NFR-SAF-2 | Done |
+| B-26 | Chaos scenarios with separated review; B-26b RTO/RPO measurement | FR-07.1, FR-07.2, FR-08.1, FR-08.2, FR-12.1 | Done |
+| B-27 | Scenario-level blast radius; refusal suite | FR-07.2, NFR-SAF-1, NFR-SAF-2 | Done |
+| B-28 | Benchmark sealing for the chaos benchmark (threat T-06, with B-07). The sealing mechanism is done (`rai-bench chaos-plan`, `chaos-seal`). P3 joins the study (decided 2026-11-21): the P3 feature pipeline is built and S10, S13 and S18 are specified. The P2 and P3 defect fixtures, their RAI contracts and arm R are done, with all twelve classes adapted (decided 2026-11-24). The P2 and P3 baselines (B1, B2) are written and smoke-run, in the same review packet as P1's. The author approved the review on 2026-11-25: all objectives, with RPO 0 everywhere, and freshness probes for P2 and P3. The probes are built, and the S01–S20 registry is sealed (`benchmarks/registry/chaos-registry.yaml`, SHA-256 `01483388aec9…`). The evaluation fault plan and fixtures follow at registration, with the author's private seeds | FR-08.1, NFR-REP-1 | Done |
 | B-29 | Append-only recovery measurements (threat T-03) | FR-08.1, FR-08.2, NFR-AUD-1 | Done |
 | B-30 | RPO ground truth from a seeding log (threat T-07) | FR-08.2 | Done |
 | B-31, B-32 | Not used (section 9) | — | — |
@@ -88,16 +70,44 @@
 | B-37 | Persistent synthetic-data banner in the UI (FR-11.2), with the UI's first slice: sign-in, the shell and Runs | FR-11.2, FR-01.1 | Done |
 | B-38, B-39 | Not used (section 9) | — | — |
 | B-40 | Image hardening (SSDF: SBOM, signed images; NFR-SEC-3) | NFR-SEC-3 | Done |
-| B-41 | RAI v1.0 release: tag, signed images, release notes, and a reproduction on a clean 8 GB laptop. The machinery is done (workflow "Release", `scripts/release.py`, `make reproduce`, draft notes `docs/releases/v1.0.0.md`); the tag and the laptop reproduction wait for day 90, after the protocol is registered | NFR-REP-2 | In progress |
+| B-41 | RAI v1.0 release: tag, signed images, release notes, and a reproduction on a clean 8 GB laptop. The machinery is done (workflow "Release", `scripts/release.py`, `make reproduce`, draft notes `docs/releases/v1.0.0.md`); the tag and the laptop reproduction wait for day 90, after the protocol is registered | NFR-REP-2, NFR-SEC-3 | In progress |
 | B-42 | Release decisions: a named reviewer approves or rejects a labelled release, recorded with the gate's state; approval refused while the gate is blocked and from anyone whose waiver or finding it relies on | FR-12.1, FR-12.2 | Done |
 | B-43 | Scenario approvals expire (30 days by default, at most 90); an expired approval is refused when a run is queued, by the worker before each fault and by the agent | FR-07.2, NFR-SAF-1 | Done |
 | B-44 | Independent recovery observer: ground-truth RTO for Protocol H3, outside every arm (`sandboxbank observe`, `rai-bench h3`) | FR-08.1 | Done |
 | B-45 | Human-readable run report with the limitations statement in every bundle (`report.md`, `bundle.json` `limitations`); container image digests pinned in every run and enforced by the worker and the agent | FR-13.1, NFR-REP-1, NFR-AUD-2 | Done |
 | B-46 | End-to-end tests for journeys J1–J5 (Spec section 13), nightly (`tests/e2e/test_journeys.py`, workflow "Journeys", `make journeys`) | NFR-REP-2 | Done |
+| B-47 | Post-recovery consistency checks | FR-08.3 | Done |
+| B-48 | Findings with severity, owner and fix, closed only by a passing retest | FR-10.1 | Done |
+| B-49 | Executive dashboard: the summary API and the UI's Dashboard screen | FR-11.1, NFR-USE-1 | Done |
+| B-50 | Structured logs, W3C trace context and health endpoints | NFR-OPS-1 | Done |
+| B-51 | WCAG 2.2 AA checks for the UI: axe-core on every screen and theme, theme contrast, and the fixes they found | NFR-USE-2 | Done |
+| B-52 | The DCO checked in CI and the Apache-2.0 declarations tested (NFR-LIC-1; the licence and sign-off themselves date from B-01) | NFR-LIC-1 | Done |
+| B-53 | Docs site, quick-start and playbooks | FR-14.1 | Done |
+| B-54 | Drift checks: PSI and KS between a pinned reference and the current data | FR-09.2 | Done |
+| B-55 | SandboxBank fraud model and model card (ADR-005), the model FR-09.1 evaluates | FR-09.1 | Done |
+| B-56 | Model evaluation: the `tevv_metric` test type, every metric with its counts and confidence interval | FR-09.1 | Done |
+| B-57 | Safety limits mapped to their evidence: maximum duration, blast radius, rollback and the kill switch, built in B-23, B-25 and B-27 | NFR-SAF-2 | Done |
+| B-58 | Privacy sentinel, in three parts: (1) SandboxBank's canary customers and their answer key; (2) the `privacy_canary` test type searches data assets, every hit masked; (3) `rai canary scan` sweeps logs and evidence bundles; CI sweeps RAI's logs, the gate runs' bundles and the sandbox services' logs | FR-05.1 | Done |
+| B-59 | Redshift connector: read-only sessions set after connecting, a server-side cursor instead of `COPY`, TLS required. Tested on PostgreSQL 16; a run against a live cluster is still owed | FR-02.2 | In progress |
+| B-60 | Robustness tests: the `robustness_check` test type perturbs a feature table itself (noise, missing, unknown category; seeded) and has each variant scored by SandboxBank's model-api through an allow-listed `score_url` | FR-09.3 | Done |
+| B-61 | OpenLineage ingest: an orchestrator posts run events with a `lineage:write` key; RAI keeps their core (never facets), maps datasets to assets and shows external jobs in a project's graph | FR-04.2 | Done |
+| B-62 | Single sign-on through OpenID Connect: authorization code with PKCE, ID token verified against the provider's JWKS, invited members only, linked by verified email then by subject; checked live against Keycloak 26 | FR-01.3 | Done |
+| B-63 | Chaos benchmark runner: the baselines' chaos halves and injection matching; the observer's checks of the jobs' freshness probes; `rai-bench chaos-setup`, `chaos-play` and `chaos-score`; the harness's ground truth for RPO and post-recovery damage; and a nightly dry run on the live stack (`make chaos-dry-run`). Running it on the evaluation plan waits for registration | NFR-REP-1 | Done |
+| B-64 | The web UI's remaining wireframe screens, on the existing API: Recovery (W08), Approvals & gates (W05), Chaos scenarios (W03), Evidence (W06), Environments (W07), Contracts & data (W04), Models & drift (W09), and the Dashboard's recovery-time chart and model panel (W01) | FR-03.1, FR-07.2, FR-08.3, FR-09.1, FR-11.1, FR-12.2, FR-13.1, NFR-SAF-1 | Done |
+| B-65 | A screenshot of every UI screen on the docs site (`docs/screens.md`), retaken by `scripts/capture_ui.py` | FR-14.1 | Done |
 
-The Requirements column is the `backlog` column of `docs/traceability.csv`, read in reverse; for planned items it is the requirement named in the scope, and "—" where the matrix records none. The matrix is the live record: if the two disagree, the matrix wins and this table is corrected.
+The Requirements column is the `backlog` column of `docs/traceability.csv`, read in reverse; "—" where it records none. The matrix is the live record: if the two disagree, the matrix wins and this table is corrected.
 
-Requirements the matrix maps to no backlog item yet: FR-02.2 (built, not yet run on a live cluster), FR-05.1, FR-08.3, FR-10.1, FR-11.1, NFR-USE-1, NFR-OPS-1, NFR-USE-2, FR-14.1, and FR-09.2, FR-09.1, FR-09.3, FR-04.2 and FR-01.3 (built, number not recorded).
+### Not done yet
+
+A requirement's `status` in the matrix is `done` only when a test it names shows the Specification's acceptance criterion (Spec section 3), and stays `in progress` while any of its backlog items is (both checked by `tests/unit/test_traceability.py`). Every backlog item has had a number since 2026-12-03: work done without one was numbered B-47 to B-65, in the order its pull requests merged. Six requirements are in progress, each waiting for:
+
+- **FR-02.2** (B-59): a run against a live Redshift cluster; the connector is tested on PostgreSQL 16 only.
+- **FR-08.1**: the day-75 gate, RAI's RTO within ± 2 s of the independent observer on five scenarios (Protocol H3). The measurement, the observer and the comparison (`rai-bench h3`) are built and tested; the agreement itself is not yet shown.
+- **FR-14.1**: a test that a new user reaches a first evidence bundle from the docs alone. The site, the quick-start and the playbooks are built, but nothing walks the quick-start end to end.
+- **NFR-PERF-1**: the measurement on the 8 vCPU reference machine (Protocol); the development laptop's is within budget (7.2 s at most).
+- **NFR-REP-2** (B-41): the reproduction on a clean 8 GB laptop on day 90.
+- **NFR-SEC-3** (B-41): the signed v1.0 release images; the per-commit images are signed already (B-40).
 
 ## 5. First runnable slice: acceptance
 
@@ -169,4 +179,4 @@ The protocol's order never changes, whatever the pace: baselines frozen, then th
 
 ## Not recorded
 
-- B-31, B-32, B-38 and B-39 have no recorded scope; their work was done without those numbers (section 4).
+- B-31, B-32, B-38 and B-39 have no recorded scope; their work was done without those numbers, and has the numbers B-47 to B-65 since 2026-12-03 (section 4).
