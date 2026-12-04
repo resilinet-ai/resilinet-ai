@@ -4,8 +4,7 @@
 import { createRoot } from "react-dom/client";
 import { Api } from "./api";
 import { App } from "./App";
-import { demoRoutes, type DemoRole } from "./demo";
-import { fakeFetch } from "./fake";
+import { demoFetch, type DemoRole } from "./demo";
 import { THEMES } from "./theme";
 import "./styles.css";
 
@@ -14,7 +13,7 @@ const theme = params.get("theme");
 if (theme && THEMES.some((t) => t.id === theme)) window.localStorage.setItem("rai-theme", theme);
 const role = (params.get("role") ?? "engineer") as DemoRole;
 
-const api = new Api("", fakeFetch(demoRoutes(role)).fetcher);
+const api = new Api("", demoFetch(role));
 const root = createRoot(document.getElementById("root")!);
 if (params.get("signin")) {
   root.render(<App api={api} />);

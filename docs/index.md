@@ -19,6 +19,7 @@ Every screen of the web UI: [the screens](screens.md).
 
 | You want to | Read |
 | --- | --- |
+| Click through the web UI now, in your browser, on sample data | [The demo](https://resilinet-ai.github.io/resilinet-ai/demo/) (nothing to install; nothing is saved) |
 | See RAI work, in 5 minutes, without a server | [Quick start, part 1](quickstart.md#1-validate-a-batch-5-minutes-no-server) |
 | Run the platform on your machine, with the dashboard | [Quick start, part 2](quickstart.md#2-run-the-platform-15-minutes) |
 | Do a specific job: gate CI, triage a failure, run a chaos scenario, stop every fault, verify evidence | [Playbooks](playbooks/index.md) |

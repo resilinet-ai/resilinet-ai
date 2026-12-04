@@ -16,6 +16,7 @@ build/
 node_modules/
 web/dist/
 web/dist-shots/
+web/dist-demo/
 benchmarks/results/
 fixtures/*.parquet
 data/

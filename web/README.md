@@ -6,6 +6,8 @@ The RAI web UI: React and TypeScript (ADR-004), built with Vite. Its design is t
 
 Every screen is pictured in [`docs/screens.md`](../docs/screens.md). The pictures are taken from this UI running against the tests' fixtures (`src/demo.ts`), so no server is needed and they are the same every time: build `shots.html` with `npx vite build -c vite.shots.config.ts`, then run `uv run python scripts/capture_ui.py` (it serves the build on a loopback port and uses a local headless Chrome or Edge). The production build never includes `shots.html` or the fixtures.
 
+The same fixtures run the **click-through demo** on the docs site (https://resilinet-ai.github.io/resilinet-ai/demo/): `demo.html`, built with `npm run build:demo` into `dist-demo/`, and published under `demo/` by the CI job "Docs site". It starts signed in, a bar on top switches the role (`?role=viewer|engineer|reviewer|admin`), and every change is refused with "The demo saves nothing" (`demoFetch` in `src/demo.ts`). Its Content-Security-Policy is a `<meta>` tag, since GitHub Pages sets no headers, and allows no network at all. `src/demo.test.tsx` opens every screen and every item as every role and fails on any request the demo cannot answer.
+
 ## What it does so far
 
 | Screen | Status | API |

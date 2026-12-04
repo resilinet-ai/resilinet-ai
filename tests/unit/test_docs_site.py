@@ -89,6 +89,14 @@ def test_ci_builds_the_site_strictly() -> None:
     assert "mkdocs build --strict" in ci
 
 
+def test_ci_publishes_the_click_through_demo_with_the_site() -> None:
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "npm run -s build:demo" in ci
+    assert "cp web/dist-demo/demo.html site/demo/index.html" in ci
+    page = (ROOT / "web" / "demo.html").read_text(encoding="utf-8")
+    assert "connect-src 'none'" in page, "the demo talks to no server"
+
+
 def test_every_built_screen_has_a_screenshot_on_the_screens_page() -> None:
     # docs/screens.md pictures every screen; scripts/capture_ui.py takes them. A screen
     # built later must join both, or the page would quietly stop showing the whole UI.

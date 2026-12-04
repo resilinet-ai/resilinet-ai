@@ -11,6 +11,8 @@ RAI combines four things that smaller banks, credit unions and fintechs rarely h
 
 > **Status:** pre-alpha, under active development. See the [build plan](docs/design/README.md).
 
+**Try it in your browser:** [the click-through demo](https://resilinet-ai.github.io/resilinet-ai/demo/) is the real web UI on built-in sample data. Nothing to install, and nothing is saved.
+
 **Documentation:** start with the [quick start](docs/quickstart.md), then the [playbooks](docs/playbooks/index.md) for gating CI, triaging a failure, running a chaos scenario, stopping every fault and verifying evidence. The same pages build into a searchable site: `uv run --only-group docs mkdocs serve`.
 
 ## Safety boundaries (non-negotiable)

@@ -96,6 +96,7 @@
 | B-64 | The web UI's remaining wireframe screens, on the existing API: Recovery (W08), Approvals & gates (W05), Chaos scenarios (W03), Evidence (W06), Environments (W07), Contracts & data (W04), Models & drift (W09), and the Dashboard's recovery-time chart and model panel (W01) | FR-03.1, FR-07.2, FR-08.3, FR-09.1, FR-11.1, FR-12.2, FR-13.1, NFR-SAF-1 | Done |
 | B-65 | A screenshot of every UI screen on the docs site (`docs/screens.md`), retaken by `scripts/capture_ui.py` | FR-14.1 | Done |
 | B-66 | The quick-start walked end to end: its own blocks run as written in a fresh clone, through to two verified evidence bundles (`scripts/quickstart_e2e.py`, workflow "Quick start", nightly), and `scripts.quickstart evidence`, the step that exports them | FR-14.1 | Done |
+| B-67 | A click-through demo on the docs site (`demo/`): the real web UI on built-in sample data, in the browser, signed in already, viewable as each role, every change refused; no server, and no network allowed | FR-14.1 | Done |
 
 The Requirements column is the `backlog` column of `docs/traceability.csv`, read in reverse; "—" where it records none. The matrix is the live record: if the two disagree, the matrix wins and this table is corrected.
 
