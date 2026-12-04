@@ -112,8 +112,8 @@ class Shell:
             )
         )
         done = subprocess.run(  # noqa: S603 - the page's own commands, in a scratch clone
-            ["bash", "-c", script],  # noqa: S607 - bash on PATH, as for the reader cwd=self.cwd, env=self.env,
-            capture_output=True, text=True, timeout=1800, check=False,
+            ["bash", "-c", script],  # noqa: S607 - bash on PATH, as for the reader
+            cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=1800, check=False,
         )  # fmt: skip
         sys.stdout.write(done.stdout + done.stderr)
         if done.returncode:
@@ -126,8 +126,9 @@ class Shell:
     def start(self, block: str, log: Path) -> None:
         with log.open("wb") as out:
             self.background.append(subprocess.Popen(  # noqa: S603 - as run()
-                ["bash", "-c", block],  # noqa: S607 - as run() cwd=self.cwd, env=self.env,
-                stdout=out, stderr=subprocess.STDOUT, start_new_session=True,
+                ["bash", "-c", block],  # noqa: S607 - as run()
+                cwd=self.cwd, env=self.env, stdout=out, stderr=subprocess.STDOUT,
+                start_new_session=True,
             ))  # fmt: skip
 
     def stop(self) -> None:
