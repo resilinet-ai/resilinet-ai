@@ -1,4 +1,4 @@
-.PHONY: setup lint format typecheck test test-db test-db-stop check up down demo benchmark chaos-e2e tls-e2e journeys chaos-dry-run reproduce
+.PHONY: setup lint format typecheck test test-db test-db-stop check up down demo benchmark chaos-e2e tls-e2e journeys quickstart-e2e chaos-dry-run reproduce
 
 setup:
 	uv sync --all-packages
@@ -78,6 +78,11 @@ journeys:
 	status=0; docker compose --profile core --profile sandbox --profile chaos up -d --build --wait $(JOURNEY_SERVICES) \
 	&& uv run pytest tests/e2e -v || status=$$?; \
 	docker compose --profile core --profile sandbox --profile chaos down -v; exit $$status
+
+# FR-14.1: docs/quickstart.md end to end, its own blocks run as written in a fresh clone
+# of HEAD (scripts/quickstart_e2e.py). Needs port 55431 free: stop other stacks first.
+quickstart-e2e:
+	uv run python scripts/quickstart_e2e.py
 
 # NFR-REP-1: the chaos benchmark end to end on the live stack with a 3-scenario development
 # plan (tests/e2e/test_chaos_dry_run.py): the journeys' stack plus P3 (model-api,

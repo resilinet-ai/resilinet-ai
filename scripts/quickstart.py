@@ -2,6 +2,7 @@
 
     python -m scripts.quickstart data .rai/quickstart   # SandboxBank batches + worker connector
     python -m scripts.quickstart seed                   # through the API: a project and two runs
+    python -m scripts.quickstart evidence DIR           # waits for the runs; their bundles in DIR
 
 ``seed`` signs in as the tenant's admin (``RAI_QUICKSTART_EMAIL``, default
 ``admin@example.test``; password ``RAI_NEW_PASSWORD``) and, through the API:
@@ -16,17 +17,23 @@
 * starts one run of each plan. A worker (``rai worker``) executes them.
 
 It never deletes anything; run it once per tenant.
+
+``evidence`` signs in as the same admin, waits for the project's runs to finish (two
+minutes at most), and exports each run's evidence bundle into DIR as
+``rai-evidence-<run_id>.zip``, as the UI's Evidence screen does. Check one with
+``rai verify``.
 """
 
 from __future__ import annotations
 
 import os
 import sys
+import urllib.request
 from pathlib import Path
 
 from sqlalchemy import create_engine
 
-from rai.cli.run import UrllibHttp
+from rai.cli.run import Gate, UrllibHttp
 from rai.core.accounts import set_password
 from rai.core.db import database_url
 from rai.core.passwords import hash_password
@@ -91,6 +98,33 @@ def seed(api_url: str, admin_email: str, password: str) -> dict[str, str]:
     return runs
 
 
+def evidence(api_url: str, admin_email: str, password: str, out: Path,
+             within: float = 120.0) -> list[tuple[str, str, Path]]:  # fmt: skip
+    """Wait for the quick-start's runs; export each bundle. Returns (plan, verdict, file)."""
+    admin = sign_in(api_url, admin_email, password)
+    projects = call(admin, "GET", "/v1/projects?limit=200")["items"]
+    project = next((p["project_id"] for p in projects if p["name"] == PROJECT), None)
+    if project is None:
+        raise SystemExit(f"no project called {PROJECT!r}: run the seed step first")
+    found = call(admin, "GET", f"/v1/projects/{project}/plans")["items"]
+    plans = {p["plan_id"]: p["name"] for p in found}
+    runs = call(admin, "GET", f"/v1/assurance/runs?project_id={project}")["items"]
+    gate = Gate(admin, say=lambda _: None)
+    out.mkdir(parents=True, exist_ok=True)
+    exported = []
+    for run in reversed(runs):  # oldest first, as seeded
+        finished = gate.wait(run["run_id"], timeout=within, interval=1.0)
+        target = out / f"rai-evidence-{run['run_id']}.zip"
+        request = urllib.request.Request(  # noqa: S310 - the API's URL, checked by sign_in
+            f"{admin.base_url}/v1/assurance/runs/{run['run_id']}/evidence",
+            headers={"Authorization": f"Bearer {admin.api_key}"},
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
+            target.write_bytes(response.read())
+        exported.append((plans.get(run["plan_id"], "?"), str(finished["verdict"]), target))
+    return exported
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["data"] and len(argv) == 2:
         out = Path(argv[1])
@@ -111,7 +145,17 @@ def main(argv: list[str]) -> int:
         print("Sign in as the admin, quickstart-engineer@example.test or "
               "quickstart-reviewer@example.test, with the same password.")  # fmt: skip
         return 0
-    print("usage: python -m scripts.quickstart data DIR | seed", file=sys.stderr)
+    if argv[:1] == ["evidence"] and len(argv) == 2:
+        password = os.environ.get("RAI_NEW_PASSWORD")
+        if not password:
+            print("set RAI_NEW_PASSWORD to the tenant admin's password", file=sys.stderr)
+            return 2
+        api = os.environ.get("RAI_API_URL", "http://127.0.0.1:8000")
+        email = os.environ.get("RAI_QUICKSTART_EMAIL", "admin@example.test")
+        for plan, verdict, path in evidence(api, email, password, Path(argv[1])):
+            print(f"  {plan:7} {verdict:5} {path.as_posix()}")
+        return 0
+    print("usage: python -m scripts.quickstart data DIR | seed | evidence DIR", file=sys.stderr)
     return 2
 
 
