@@ -2,6 +2,8 @@
 
 Every screen of RAI's web UI, in the default Midnight theme. Each one is the wireframe of the same number in [the wireframe set](design/rai-wireframes.md), as built. The synthetic-data banner is on every screen and cannot be dismissed.
 
+To click through these screens yourself, as any role, open [the demo](https://resilinet-ai.github.io/resilinet-ai/demo/): the same UI on the same sample data, in your browser, with nothing saved.
+
 These pictures are taken from the real UI running against the web tests' fixtures (`web/src/demo.ts`), not a live server. The data is made up and the same every time, so the pictures change only when the UI does. To retake them, follow [`scripts/capture_ui.py`](../scripts/capture_ui.py).
 
 ## W01. Dashboard

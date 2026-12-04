@@ -16,4 +16,5 @@
 web/node_modules/
 web/dist/
 web/dist-shots/
+web/dist-demo/
 **/__pycache__/
