@@ -95,16 +95,16 @@
 | B-63 | Chaos benchmark runner: the baselines' chaos halves and injection matching; the observer's checks of the jobs' freshness probes; `rai-bench chaos-setup`, `chaos-play` and `chaos-score`; the harness's ground truth for RPO and post-recovery damage; and a nightly dry run on the live stack (`make chaos-dry-run`). Running it on the evaluation plan waits for registration | NFR-REP-1 | Done |
 | B-64 | The web UI's remaining wireframe screens, on the existing API: Recovery (W08), Approvals & gates (W05), Chaos scenarios (W03), Evidence (W06), Environments (W07), Contracts & data (W04), Models & drift (W09), and the Dashboard's recovery-time chart and model panel (W01) | FR-03.1, FR-07.2, FR-08.3, FR-09.1, FR-11.1, FR-12.2, FR-13.1, NFR-SAF-1 | Done |
 | B-65 | A screenshot of every UI screen on the docs site (`docs/screens.md`), retaken by `scripts/capture_ui.py` | FR-14.1 | Done |
+| B-66 | The quick-start walked end to end: its own blocks run as written in a fresh clone, through to two verified evidence bundles (`scripts/quickstart_e2e.py`, workflow "Quick start", nightly), and `scripts.quickstart evidence`, the step that exports them | FR-14.1 | Done |
 
 The Requirements column is the `backlog` column of `docs/traceability.csv`, read in reverse; "—" where it records none. The matrix is the live record: if the two disagree, the matrix wins and this table is corrected.
 
 ### Not done yet
 
-A requirement's `status` in the matrix is `done` only when a test it names shows the Specification's acceptance criterion (Spec section 3), and stays `in progress` while any of its backlog items is (both checked by `tests/unit/test_traceability.py`). Every backlog item has had a number since 2026-12-03: work done without one was numbered B-47 to B-65, in the order its pull requests merged. Six requirements are in progress, each waiting for:
+A requirement's `status` in the matrix is `done` only when a test it names shows the Specification's acceptance criterion (Spec section 3), and stays `in progress` while any of its backlog items is (both checked by `tests/unit/test_traceability.py`). Every backlog item has had a number since 2026-12-03: work done without one was numbered B-47 to B-65, in the order its pull requests merged. Five requirements are in progress, each waiting for:
 
 - **FR-02.2** (B-59): a run against a live Redshift cluster; the connector is tested on PostgreSQL 16 only.
 - **FR-08.1**: the day-75 gate, RAI's RTO within ± 2 s of the independent observer on five scenarios (Protocol H3). The measurement, the observer and the comparison (`rai-bench h3`) are built and tested; the agreement itself is not yet shown.
-- **FR-14.1**: a test that a new user reaches a first evidence bundle from the docs alone. The site, the quick-start and the playbooks are built, but nothing walks the quick-start end to end.
 - **NFR-PERF-1**: the measurement on the 8 vCPU reference machine (Protocol); the development laptop's is within budget (7.2 s at most).
 - **NFR-REP-2** (B-41): the reproduction on a clean 8 GB laptop on day 90.
 - **NFR-SEC-3** (B-41): the signed v1.0 release images; the per-commit images are signed already (B-40).

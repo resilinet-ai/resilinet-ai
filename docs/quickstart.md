@@ -74,18 +74,22 @@ uv run --env-file .env rai admin create-tenant --slug demo-cu --name "Demo CU" \
     --admin-email admin@example.test --admin-name "Demo Admin"
 ```
 
-**Start the API and the worker**, each in its own terminal, in the repository folder:
+**Start the API** in a second terminal, in the repository folder:
 
 ```bash
-uv run --env-file .env rai serve                        # terminal 1: the API on 127.0.0.1:8000
+uv run --env-file .env rai serve                        # the API on 127.0.0.1:8000
+```
 
-uv run python -m scripts.quickstart data .rai/quickstart                       # terminal 2: demo batches
+**Start the worker** in a third terminal: first the demo batches it reads, then the worker itself.
+
+```bash
+uv run python -m scripts.quickstart data .rai/quickstart
 RAI_WORKER_CONNECTORS=.rai/quickstart/connectors uv run --env-file .env rai worker
 ```
 
 Both log JSON lines; add `RAI_LOG_FORMAT=text` in front of a command for readable lines ([observability](observability.md)).
 
-**Seed a project.** In a third terminal, with `RAI_NEW_PASSWORD` set as before:
+**Seed a project.** Back in the first terminal, where `RAI_NEW_PASSWORD` is set:
 
 ```bash
 uv run --env-file .env python -m scripts.quickstart seed
@@ -95,6 +99,19 @@ uv run --env-file .env python -m scripts.quickstart seed
 ```
 
 Through the API, this registers the environment `SANDBOX-01`, invites `quickstart-engineer@example.test` and `quickstart-reviewer@example.test` (with your password), publishes the SandboxBank contract on two batches, and starts two runs. The worker executes them in a few seconds: `clean` **passes**; `resent`, whose second batch re-sends two rows of the first, **fails** on `unique_across_batches:txn_id`.
+
+**Get the evidence.** Each run's evidence bundle is a ZIP file to keep or hand on: what was checked, against which contract and data, with what result, and a SHA-256 manifest of it all ([evidence](api.md#evidence)). This waits for both runs to finish, exports their bundles and checks each one:
+
+```bash
+uv run --env-file .env python -m scripts.quickstart evidence .rai/quickstart/evidence
+#   clean   pass  .rai/quickstart/evidence/rai-evidence-01a1f3bf-....zip
+#   resent  fail  .rai/quickstart/evidence/rai-evidence-01a1f3bf-....zip
+for bundle in .rai/quickstart/evidence/*.zip; do
+  uv run rai verify --allow-unsigned "$bundle"           # ... VERIFIED rai-evidence-....zip
+done
+```
+
+The bundles here are unsigned (`--allow-unsigned`): a deployment signs them with its own key, and `rai verify --key` checks the signature too ([the evidence playbook](playbooks/evidence.md)).
 
 **Open the dashboard:**
 
