@@ -268,7 +268,7 @@ services:
   # ---- chaos profile: fault injection (opt in: --profile sandbox --profile chaos) ----
   socket-proxy:
     profiles: ["chaos"]
-    image: wollomatic/socket-proxy:1.13.2@sha256:ff95d6ff6c27853005ef85eb8f4ab5923dc3d2f1e055f98fb6aeeaceec3fe848
+    image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
     # Exactly the verbs the chaos agent needs (threat E-01): list and inspect containers;
     # stop, start, restart, pause, unpause; network connect and disconnect. No exec, no
     # images, no volumes, no create. Only the agent and its watchdog (B-25) may connect.
