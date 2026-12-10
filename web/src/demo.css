@@ -12,3 +12,4 @@
 }
 .demo-bar nav { display: flex; gap: 16px; }
 .demo-bar a { color: var(--accent-ink); }
+.demo-bar .demo-role { flex-basis: 100%; font-size: 13px; }

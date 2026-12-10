@@ -67,6 +67,8 @@ it("says what it is, switches roles and links to running RAI for real", async ()
   expect(roles).toHaveValue("reviewer");
   expect([...roles.querySelectorAll("option")].map((o) => o.textContent)).toEqual([...DEMO_ROLES]);
   expect(screen.getByRole("link", { name: "Run it yourself" })).toHaveAttribute("href", "../quickstart/");
+  expect(screen.getByRole("status")).toHaveTextContent(/approves or rejects scenarios, waivers and releases/);
+  expect(screen.getByRole("link", { name: "Chaos scenarios" })).toHaveAttribute("href", "#/scenarios");
   const results = await axe.run(container);
   expect(results.violations).toEqual([]);
 });
