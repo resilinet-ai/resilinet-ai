@@ -9,7 +9,7 @@ services:
   # ---- core profile: control plane ----
   rai-db:
     profiles: ["core"]
-    image: postgres:16@sha256:23fdb7b8156ad34bc663ed911f360764c5a5e237d6d70d1e379e025f63439a2f
+    image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     environment:
       POSTGRES_DB: rai
       POSTGRES_USER: rai
@@ -84,7 +84,7 @@ services:
   # ---- sandbox profile: SandboxBank (synthetic data only) ----
   ledger-db:
     profiles: ["sandbox"]
-    image: postgres:16@sha256:23fdb7b8156ad34bc663ed911f360764c5a5e237d6d70d1e379e025f63439a2f
+    image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     labels:
       rai.sandbox: "true"
       rai.target: ledger-db
@@ -125,7 +125,7 @@ services:
       - "127.0.0.1:18080:8080" # host-only, for `sandboxbank post`
   analytics-db:
     profiles: ["sandbox"]
-    image: postgres:16@sha256:23fdb7b8156ad34bc663ed911f360764c5a5e237d6d70d1e379e025f63439a2f
+    image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     labels:
       rai.sandbox: "true"
       rai.target: analytics-db
